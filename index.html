@@ -175,11 +175,22 @@ document.getElementById("message").textContent=t;
 }
 
 async function entrar(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-const {data,error}=await db.auth.signInWithPassword({email,password});
-if(error){document.getElementById("loginmsg").textContent=error.message;return;}
-iniciar(data.user);
+  alert("O botão Entrar está a funcionar!");
+
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+
+  const {data,error}=await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    document.getElementById("loginmsg").textContent=error.message;
+    return;
+  }
+
+  iniciar(data.user);
 }
 
 async function registar(){
