@@ -272,6 +272,54 @@ const atrasado=l.next_follow_up<hojeStr;
 const div=document.createElement("div");
 div.className="item";
 
+let numero=String(l.phone||"").replace(/\D/g,"");
+if(numero.startsWith("0"))numero=numero.substring(1);
+if(!numero.startsWith("244"))numero="244"+numero;
+
+const texto="Olá "+l.full_name+", aqui é da Mbongi Decor. Estamos a dar seguimento ao seu interesse em "+l.service+". Gostaríamos de saber se podemos avançar ou se precisa de mais alguma informação. Estamos disponíveis para ajudar.";
+
+const whatsapp="https://wa.me/"+numero+"?text="+encodeURIComponent(texto);
+
+div.innerHTML=
+"<strong>"+esc(l.full_name)+"</strong><br>"+
+"Telefone: "+esc(l.phone||"Não indicado")+"<br>"+
+"Serviço: "+esc(l.service||"Não indicado")+"<br>"+
+"Etapa: "+esc(nomes[l.stage]||l.stage)+"<br>"+
+"Data: "+esc(l.next_follow_up)+"<br>"+
+"<strong style='color:"+(atrasado?"#b91c1c":"#d97706")+"'>"+
+(atrasado?"ACOMPANHAMENTO ATRASADO":"CONTACTAR HOJE")+
+"</strong><br>"+
+"<a href='"+whatsapp+"' target='_blank' style='display:inline-block;margin-top:10px;padding:12px;background:#176b59;color:white;text-decoration:none;border-radius:7px;font-weight:bold;'>"+
+"Contactar pelo WhatsApp"+
+"</a>";
+
+area.appendChild(div);
+});
+}
+const area=document.getElementById("followupList");
+if(!area)return;
+
+const hoje=new Date();
+const hojeStr=hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0")+"-"+String(hoje.getDate()).padStart(2,"0");
+
+const pendentes=data.filter(l=>
+l.next_follow_up &&
+l.next_follow_up<=hojeStr &&
+!["contrato_fechado","obra_concluida","perdido"].includes(l.stage)
+);
+
+if(!pendentes.length){
+area.innerHTML="Não existem acompanhamentos pendentes para hoje.";
+return;
+}
+
+area.innerHTML="";
+
+pendentes.forEach(l=>{
+const atrasado=l.next_follow_up<hojeStr;
+const div=document.createElement("div");
+div.className="item";
+
 div.innerHTML=
 "<strong>"+esc(l.full_name)+"</strong><br>"+
 "Telefone: "+esc(l.phone||"Não indicado")+"<br>"+
