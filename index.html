@@ -252,6 +252,7 @@ async function carregarLeads(){
 const area=document.getElementById("leadsList");
 const {data,error}=await db.from("sales_leads").select("*").order("created_at",{ascending:false});
 if(error){area.textContent="Não foi possível carregar contactos: "+error.message;return;}
+  renderFollowups(data);
 area.innerHTML="";
 if(!data.length){area.textContent="Ainda não existem contactos.";return;}
 data.forEach(l=>{
