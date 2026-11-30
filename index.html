@@ -484,39 +484,6 @@ async function carregarLeads() {
     area.appendChild(div);
   });
 }
-
-const area=document.getElementById("leadsList");
-const {data,error}=await db.from("sales_leads").select("*").order("created_at",{ascending:false});
-if(error){area.textContent="Não foi possível carregar contactos: "+error.message;return;}
-  renderFollowups(data);
-area.innerHTML="";
-if(!data.length){area.textContent="Ainda não existem contactos.";return;}
-data.forEach(l=>{
-const div=document.createElement("div");
-div.className="item";
-
-let numero=String(l.phone||"").replace(/\D/g,"");
-if(numero.startsWith("0"))numero=numero.substring(1);
-if(!numero.startsWith("244"))numero="244"+numero;
-
-const texto="Olá "+l.full_name+", aqui é da Mbongi Decor. Estamos a dar seguimento ao seu interesse em "+l.service+". Gostaríamos de saber se podemos ajudar ou avançar com o seu projecto.";
-
-const whatsapp="https://wa.me/"+numero+"?text="+encodeURIComponent(texto);
-
-div.innerHTML="<strong>"+esc(l.full_name)+"</strong><br>"+
-"Telefone: "+esc(l.phone||"Não indicado")+"<br>"+
-"Serviço: "+esc(l.service||"Não indicado")+"<br>"+
-"Etapa: "+esc(nomes[l.stage]||l.stage)+"<br>"+
-"Valor estimado: "+Number(l.estimated_value||0).toLocaleString("pt-PT")+" Kz<br>"+
-"<small>"+esc(l.notes||"")+"</small><br>"+
-"<a href='"+whatsapp+"' target='_blank' rel='noopener noreferrer' style='display:inline-block;margin-top:10px;padding:12px;background:#176b59;color:white;text-decoration:none;border-radius:7px;font-weight:bold;'>"+
-"Contactar pelo WhatsApp"+
-"</a>";
-
-area.appendChild(div);
-});
-}
-
 document.getElementById("taskForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const task={
