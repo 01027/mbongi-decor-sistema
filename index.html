@@ -238,27 +238,73 @@ document.getElementById("resumo").innerHTML=
 "<p><strong>Contactos comerciais:</strong> "+(count??0)+"</p><p>Utiliza o menu para gerir as actividades da empresa.</p>";
 }
 
-document.getElementById("leadForm").addEventListener("submit",async e=>{
-e.preventDefault();
-const lead={
-full_name:document.getElementById("leadName").value.trim(),
-phone:document.getElementById("leadPhone").value.trim(),
-email:document.getElementById("leadEmail").value.trim()||null,
-service:document.getElementById("leadService").value.trim(),
-location:document.getElementById("leadLocation").value.trim(),
-source:document.getElementById("leadSource").value,
-estimated_value:Number(document.getElementById("leadValue").value)||0,
-stage:document.getElementById("leadStage").value,
-next_follow_up:document.getElementById("leadFollow").value||null,
-notes:document.getElementById("leadNotes").value.trim()
-};
-const {error}=await db.from("sales_leads").insert(lead);
-if(error){mensagem("Erro ao guardar contacto: "+error.message);return;}
-e.target.reset();
-mensagem("Contacto guardado com sucesso.");
-carregarLeads();
-carregarTudo();
+
+document.getElementById("leadForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const lead = {
+    full_name: document.getElementById("leadName").value.trim(),
+    phone: document.getElementById("leadPhone").value.trim(),
+    email: document.getElementById("leadEmail").value.trim() || null,
+    service: document.getElementById("leadService").value.trim(),
+    location: document.getElementById("leadLocation").value.trim(),
+    source: document.getElementById("leadSource").value,
+    estimated_value: Number(document.getElementById("leadValue").value) || 0,
+    stage: document.getElementById("leadStage").value,
+    next_follow_up: document.getElementById("leadFollow").value || null,
+    notes: document.getElementById("leadNotes").value.trim()
+  };
+
+  let resultado;
+
+  if (leadEmEdicaoId) {
+    resultado = await db.from("sales_leads")
+      .update(lead)
+      .eq("id", leadEmEdicaoId);
+  } else {
+    resultado = await db.from("sales_leads").insert(lead);
+  }
+
+  if (resultado.error) {
+    mensagem("Erro ao guardar: " + resultado.error.message);
+    return;
+  }
+
+  leadEmEdicaoId = null;
+  e.target.reset();
+  e.target.querySelector("button[type='submit']").textContent = "Guardar contacto";
+
+  mensagem("Contacto guardado ou atualizado com sucesso.");
+  await carregarLeads();
+  await carregarTudo();
 });
+
+function editarLead(l) {
+  leadEmEdicaoId = l.id;
+
+  document.getElementById("leadName").value = l.full_name || "";
+  document.getElementById("leadPhone").value = l.phone || "";
+  document.getElementById("leadEmail").value = l.email || "";
+  document.getElementById("leadService").value = l.service || "";
+  document.getElementById("leadLocation").value = l.location || "";
+  document.getElementById("leadSource").value = l.source || "Outro";
+  document.getElementById("leadValue").value = l.estimated_value || 0;
+  document.getElementById("leadStage").value = l.stage || "novo_contacto";
+  document.getElementById("leadFollow").value = l.next_follow_up || "";
+  document.getElementById("leadNotes").value = l.notes || "";
+
+  document.querySelector("#leadForm button[type='submit']").textContent = "Atualizar contacto";
+
+  document.getElementById("leadForm").scrollIntoView({behavior:"smooth"});
+  mensagem("A editar: " + l.full_name);
+}
+
+function cancelarEdicao() {
+  leadEmEdicaoId = null;
+  document.getElementById("leadForm").reset();
+  document.querySelector("#leadForm button[type='submit']").textContent = "Guardar contacto";
+  mensagem("Edição cancelada.");
+}
 function renderFollowups(data){
 const area=document.getElementById("followupList");
 if(!area)return;
