@@ -150,8 +150,7 @@ h2{font-size:19px}
 </div>
 </main>
 
-<script>
-alert("O JavaScript começou a executar!");  
+<script> 
 const SUPABASE_URL = "https://rzxudiwxuumpjhoonyed.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ6eHVkaXd4dXVtcGpob29ueWVkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyNTA5OTMsImV4cCI6MjExMDgyNjk5M30.4Tk5i7HP1OMDSDwwGXb4nAyUtKSPwCNzyZbJpFc9NvE";
 const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -177,8 +176,6 @@ document.getElementById("message").textContent=t;
 }
 
 async function entrar(){
-  alert("O botão Entrar está a funcionar!");
-
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
 
