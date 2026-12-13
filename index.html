@@ -213,7 +213,36 @@ document.getElementById("app").classList.remove("hidden");
 document.getElementById("userInfo").textContent="Sessão: "+(user.email||"Utilizador");
 carregarTudo();
 }
+async function verificarPerfilDirector(user){
+  const {data: perfil, error: erroPerfil} = await db
+    .from("profiles")
+    .select("full_name, role")
+    .eq("id", user.id)
+    .maybeSingle();
 
+  if(erroPerfil){
+    mensagem("Erro ao consultar perfil: " + erroPerfil.message);
+    return;
+  }
+
+  if(!perfil){
+    mensagem("Não foi encontrado um perfil para esta conta.");
+    return;
+  }
+
+  const {data: director, error: erroFuncao} = await db
+    .rpc("is_director");
+
+  if(erroFuncao){
+    mensagem("Erro ao verificar director: " + erroFuncao.message);
+    return;
+  }
+
+  mensagem(
+    "Perfil: " + perfil.role +
+    " | Director confirmado: " + director
+  );
+}
 async function verificarSessao(){
 const {data}=await db.auth.getSession();
 if(data.session) iniciar(data.session.user);
