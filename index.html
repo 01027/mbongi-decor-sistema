@@ -206,12 +206,41 @@ await db.auth.signOut();
 location.reload();
 }
 
-function iniciar(user){
-utilizador=user;
-document.getElementById("login").classList.add("hidden");
-document.getElementById("app").classList.remove("hidden");
-document.getElementById("userInfo").textContent="Sessão: "+(user.email||"Utilizador");
-carregarTudo();
+let perfilActual = null;
+
+async function iniciar(user){
+  utilizador = user;
+
+  const { data: perfil, error } = await db
+    .from("profiles")
+    .select("id, full_name, role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if(error){
+    document.getElementById("loginmsg").textContent =
+      "Erro ao consultar perfil: " + error.message;
+    return;
+  }
+
+  if(!perfil){
+    document.getElementById("loginmsg").textContent =
+      "A conta iniciou sessão, mas ainda não tem perfil registado.";
+    await db.auth.signOut();
+    return;
+  }
+
+  perfilActual = perfil;
+
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+
+  document.getElementById("userInfo").textContent =
+    (perfil.full_name || user.email) +
+    " | Cargo: " + perfil.role;
+
+  mensagem("Perfil carregado com sucesso.");
+  await carregarTudo();
 }
 async function verificarPerfilDirector(user){
   const {data: perfil, error: erroPerfil} = await db
