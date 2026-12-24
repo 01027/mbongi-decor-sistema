@@ -262,6 +262,11 @@ async function iniciar(user){
   }
 
   perfilActual = perfil;
+  const btnFuncionarios = document.getElementById("btnFuncionarios");
+
+if (btnFuncionarios) {
+  btnFuncionarios.classList.toggle("hidden", perfil.role !== "director");
+}
 
   document.getElementById("login").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden");
