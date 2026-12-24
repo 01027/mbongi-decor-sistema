@@ -147,6 +147,36 @@ h2{font-size:19px}
 <h2>Gestão financeira</h2>
 <div id="financasArea"></div>
 </section>
+
+<section id="funcionarios" class="card hidden">
+<h2>Gestão de Funcionários</h2>
+<p>Criar e consultar contas dos colaboradores da Mbongi Decor.</p>
+
+<form id="employeeForm">
+<label>Nome completo</label>
+<input id="employeeName" required placeholder="Nome completo">
+
+<label>Email</label>
+<input id="employeeEmail" type="email" required placeholder="Email de acesso">
+
+<label>Palavra-passe inicial</label>
+<input id="employeePassword" type="password" minlength="8" required placeholder="Mínimo 8 caracteres">
+
+<label>Cargo</label>
+<select id="employeeRole" required>
+<option value="commercial">Comercial</option>
+<option value="technician">Técnico</option>
+</select>
+
+<button type="submit">Criar funcionário</button>
+</form>
+
+<div id="employeeMessage"></div>
+
+<h2>Funcionários registados</h2>
+<div id="employeesList">A carregar...</div>
+</section>
+
 <div id="message"></div>
 </div>
 </main>
