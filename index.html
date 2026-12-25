@@ -371,7 +371,67 @@ async function carregarFuncionarios() {
     area.appendChild(div);
   });
 }  
+document.getElementById("employeeForm").addEventListener("submit", async e => {
+  e.preventDefault();
 
+  if (perfilActual?.role !== "director") {
+    mensagem("Apenas o Director pode criar funcionários.");
+    return;
+  }
+
+  const botao = e.target.querySelector("button[type='submit']");
+  const mensagemArea = document.getElementById("employeeMessage");
+
+  botao.disabled = true;
+  botao.textContent = "A criar conta...";
+  mensagemArea.textContent = "";
+
+  try {
+    const { data: sessaoData, error: sessaoError } =
+      await db.auth.getSession();
+
+    if (sessaoError || !sessaoData.session) {
+      throw new Error("Sessão expirada. Inicia sessão novamente.");
+    }
+
+    const resposta = await fetch(
+      SUPABASE_URL + "/functions/v1/smooth-responder",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + sessaoData.session.access_token,
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          full_name: document.getElementById("employeeName").value.trim(),
+          email: document.getElementById("employeeEmail").value.trim(),
+          password: document.getElementById("employeePassword").value,
+          role: document.getElementById("employeeRole").value
+        })
+      }
+    );
+
+    const resultado = await resposta.json();
+
+    if (!resposta.ok || !resultado.success) {
+      throw new Error(resultado.error || "Não foi possível criar a conta.");
+    }
+
+    mensagemArea.textContent =
+      "Funcionário criado com sucesso: " + resultado.employee.full_name;
+
+    e.target.reset();
+    await carregarFuncionarios();
+
+  } catch (erro) {
+    mensagemArea.textContent = "Erro: " + erro.message;
+
+  } finally {
+    botao.disabled = false;
+    botao.textContent = "Criar funcionário";
+  }
+});
 
 document.getElementById("leadForm").addEventListener("submit", async e => {
   e.preventDefault();
