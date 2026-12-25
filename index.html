@@ -41,7 +41,6 @@ h2{font-size:19px}
 <label>Palavra-passe</label>
 <input id="password" type="password" placeholder="A tua palavra-passe">
 <button onclick="entrar()">Entrar</button>
-<button class="secondary" onclick="registar()">Criar conta</button>
 <div id="loginmsg"></div>
 </div>
 
@@ -221,15 +220,6 @@ async function entrar(){
   }
 
   iniciar(data.user);
-}
-
-async function registar(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
-if(password.length<6){document.getElementById("loginmsg").textContent="A palavra-passe deve ter pelo menos 6 caracteres.";return;}
-const {data,error}=await db.auth.signUp({email,password});
-if(error){document.getElementById("loginmsg").textContent=error.message;return;}
-document.getElementById("loginmsg").textContent="Conta criada. Se for solicitado, confirma o email antes de entrar.";
 }
 
 async function sair(){
